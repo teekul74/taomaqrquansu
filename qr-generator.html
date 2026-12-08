@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tạo mã QR</title>
+<meta name="claude:search" content="Công cụ tạo mã QR bằng tiếng Việt. Nhập URL, văn bản, Wi-Fi, email, tin nhắn hoặc danh thiếp, chỉnh màu, kiểu điểm, chèn logo rồi tải về PNG, JPG hoặc SVG. Giao diện hai cột, giống các trang QR code generator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef2f4;--panel:#fff;--ink:#14232b;--mute:#5d6f78;--line:#d3dde2;--acc:#0b6e6e;--acc-ink:#fff;--field:#f7fafb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--panel:#16252c;--ink:#e6eff2;--mute:#92a6af;--line:#2a3d46;--acc:#3fc1b5;--acc-ink:#07201d;--field:#1b2d35}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--panel:#16252c;--ink:#e6eff2;--mute:#92a6af;--line:#2a3d46;--acc:#3fc1b5;--acc-ink:#07201d;--field:#1b2d35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:8px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+label{display:block;font-weight:500;margin:12px 0 4px}
+input,textarea,select{width:100%;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:9px 10px;font:inherit}
+input[type=color]{padding:2px;height:40px;cursor:pointer}
+input[type=range]{padding:0;accent-color:var(--acc)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0 0}
+.chk input{width:auto}
+h2{font-size:16px;margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.side{position:sticky;top:12px}
+@media(max-width:800px){.side{position:static}}
+#qr{display:flex;justify-content:center;padding:14px;border-radius:10px;background:#fff;border:1px solid var(--line);transition:opacity .2s}
+#qr canvas{max-width:100%;height:auto!important}
+#qr.empty{opacity:.3}
+.hint{text-align:center;color:var(--mute);font-size:13px;min-height:20px;margin:8px 0}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.btn{border:0;background:var(--acc);color:var(--acc-ink);border-radius:8px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--field);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.logoRow{display:flex;gap:8px;margin-top:4px}.logoRow .btn{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Tạo mã QR</h1>
+<p class="sub">Chọn loại nội dung, tùy chỉnh giao diện và chèn logo, rồi tải mã về máy.</p>
+<div class="grid">
+<div class="panel">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="fields"></div>
+
+<h2>Giao diện</h2>
+<div class="row">
+<div><label for="fg">Màu mã</label><input type="color" id="fg" value="#0b3d4a"></div>
+<div><label for="bg">Màu nền</label><input type="color" id="bg" value="#ffffff"></div>
+</div>
+<div class="row">
+<div><label for="dot">Kiểu điểm</label><select id="dot"><option value="square">Vuông</option><option value="dots">Tròn</option><option value="rounded" selected>Bo góc</option><option value="extra-rounded">Bo góc lớn</option><option value="classy">Cổ điển</option><option value="classy-rounded">Cổ điển bo góc</option></select></div>
+<div><label for="eye">Kiểu mắt (3 góc)</label><select id="eye"><option value="square">Vuông</option><option value="extra-rounded" selected>Bo góc lớn</option><option value="dot">Tròn</option></select></div>
+</div>
+<div class="row">
+<div><label for="eyec">Màu mắt</label><input type="color" id="eyec" value="#0b3d4a"></div>
+<div><label for="size">Kích thước tải về</label><select id="size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option></select></div>
+</div>
+
+<h2>Logo</h2>
+<div class="logoRow">
+<button class="btn alt" id="pick" type="button">Chọn ảnh logo</button>
+<button class="btn alt" id="clear" type="button" disabled>Xóa logo</button>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="row">
+<div><label for="lsize">Kích thước logo: <span id="lsv">30</span>%</label><input type="range" id="lsize" min="10" max="45" value="30"></div>
+<div><label for="lmargin">Khoảng đệm: <span id="lmv">6</span> px</label><input type="range" id="lmargin" min="0" max="20" value="6"></div>
+</div>
+<label class="chk"><input type="checkbox" id="hide" checked> Xóa các điểm phía sau logo</label>
+<label for="ec">Mức sửa lỗi</label>
+<select id="ec"><option value="L">Thấp (7%)</option><option value="M">Trung bình (15%)</option><option value="Q">Khá (25%)</option><option value="H" selected>Cao (30%) – nên dùng khi có logo</option></select>
+</div>
+
+<div class="panel side">
+<div id="qr" class="empty"></div>
+<div class="hint" id="hint">Nhập nội dung để tạo mã</div>
+<div class="dl">
+<button class="btn" data-ext="png" disabled>PNG</button>
+<button class="btn alt" data-ext="jpeg" disabled>JPG</button>
+<button class="btn alt" data-ext="svg" disabled>SVG</button>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/([\\;,:"])/g,'\\$1')};
+var types={
+url:{n:'URL',f:[['u','Địa chỉ website','url','https://example.com']],b:function(v){var u=v.u.trim();return u&&!/^[a-z][a-z0-9+.-]*:/i.test(u)?'https://'+u:u}},
+text:{n:'Văn bản',f:[['t','Nội dung','area','Nhập văn bản bất kỳ']],b:function(v){return v.t}},
+wifi:{n:'Wi-Fi',f:[['s','Tên mạng (SSID)','text',''],['p','Mật khẩu','text',''],['e','Bảo mật','sel',['WPA','WEP','nopass']],['h','Mạng ẩn','chk']],
+b:function(v){return v.s?'WIFI:T:'+v.e+';S:'+esc(v.s)+';'+(v.e!=='nopass'?'P:'+esc(v.p)+';':'')+(v.h?'H:true;':'')+';':''}},
+email:{n:'Email',f:[['a','Địa chỉ email','text','ten@example.com'],['j','Tiêu đề','text',''],['m','Nội dung','area','']],
+b:function(v){return v.a?'mailto:'+v.a.trim()+'?subject='+encodeURIComponent(v.j)+'&body='+encodeURIComponent(v.m):''}},
+sms:{n:'Tin nhắn',f:[['n','Số điện thoại','text','0901234567'],['m','Nội dung','area','']],b:function(v){return v.n?'SMSTO:'+v.n.trim()+':'+v.m:''}},
+tel:{n:'Điện thoại',f:[['n','Số điện thoại','text','0901234567']],b:function(v){return v.n?'tel:'+v.n.trim():''}},
+vcard:{n:'Danh thiếp',f:[['n','Họ và tên','text',''],['o','Công ty','text',''],['p','Điện thoại','text',''],['e','Email','text',''],['w','Website','text','']],
+b:function(v){return v.n?['BEGIN:VCARD','VERSION:3.0','FN:'+v.n,v.o&&'ORG:'+v.o,v.p&&'TEL:'+v.p,v.e&&'EMAIL:'+v.e,v.w&&'URL:'+v.w,'END:VCARD'].filter(Boolean).join('\n'):''}}
+};
+var cur='url',vals={},logo=null,timer;
+
+function buildTabs(){
+var t=$('tabs');
+Object.keys(types).forEach(function(k){
+var b=document.createElement('button');b.type='button';b.textContent=types[k].n;b.setAttribute('role','tab');
+b.setAttribute('aria-selected',k===cur);
+b.onclick=function(){cur=k;vals={};buildTabs();buildFields();render()};
+t.appendChild(b)});
+while(t.children.length>Object.keys(types).length)t.removeChild(t.firstChild);
+}
+function buildTabsSafe(){$('tabs').innerHTML='';buildTabs()}
+function buildFields(){
+var box=$('fields');box.innerHTML='';
+types[cur].f.forEach(function(f){
+var id='f_'+f[0],lab=document.createElement('label');lab.htmlFor=id;
+var el;
+if(f[2]==='chk'){lab.className='chk';el=document.createElement('input');el.type='checkbox';el.id=id;
+el.onchange=function(){vals[f[0]]=el.checked;render()};lab.appendChild(el);lab.appendChild(document.createTextNode(' '+f[1]));box.appendChild(lab);return}
+lab.textContent=f[1];
+if(f[2]==='area'){el=document.createElement('textarea')}
+else if(f[2]==='sel'){el=document.createElement('select');f[3].forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o==='nopass'?'Không mật khẩu':o;el.appendChild(op)});vals[f[0]]=f[3][0]}
+else{el=document.createElement('input');el.type=f[2]==='url'?'text':f[2]}
+el.id=id;if(f[3]&&f[2]!=='sel')el.placeholder=f[3];
+el.oninput=function(){vals[f[0]]=el.value;render()};
+box.appendChild(lab);box.appendChild(el)});
+}
+
+var qr=new QRCodeStyling({width:1024,height:1024,type:'canvas',data:'https://example.com',margin:12,
+qrOptions:{errorCorrectionLevel:'H'},imageOptions:{crossOrigin:'anonymous',margin:6,imageSize:.3,hideBackgroundDots:true},
+dotsOptions:{color:'#0b3d4a',type:'rounded'},backgroundOptions:{color:'#ffffff'},
+cornersSquareOptions:{type:'extra-rounded',color:'#0b3d4a'},cornersDotOptions:{type:'dot',color:'#0b3d4a'}});
+qr.append($('qr'));
+
+function render(){clearTimeout(timer);timer=setTimeout(apply,120)}
+function apply(){
+var data=types[cur].b(vals)||'',has=data.length>0,s=+$('size').value;
+$('qr').classList.toggle('empty',!has);
+$('hint').textContent=has?(data.length>1200?'Nội dung quá dài, mã có thể khó quét':''):'Nhập nội dung để tạo mã';
+document.querySelectorAll('.dl .btn').forEach(function(b){b.disabled=!has});
+try{
+qr.update({width:s,height:s,data:has?data:'https://example.com',image:logo||undefined,
+qrOptions:{errorCorrectionLevel:$('ec').value},
+imageOptions:{margin:+$('lmargin').value,imageSize:$('lsize').value/100,hideBackgroundDots:$('hide').checked},
+dotsOptions:{color:$('fg').value,type:$('dot').value},backgroundOptions:{color:$('bg').value},
+cornersSquareOptions:{type:$('eye').value,color:$('eyec').value},
+cornersDotOptions:{type:$('eye').value==='dot'?'dot':'square',color:$('eyec').value}});
+}catch(e){$('hint').textContent='Nội dung quá dài để tạo mã. Hãy rút gọn lại.'}
+}
+
+['fg','bg','dot','eye','eyec','size','ec','hide','lsize','lmargin'].forEach(function(i){$(i).oninput=function(){
+$('lsv').textContent=$('lsize').value;$('lmv').textContent=$('lmargin').value;render()}});
+
+$('pick').onclick=function(){$('file').click()};
+$('file').onchange=function(e){
+var f=e.target.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){logo=r.result;$('clear').disabled=false;if($('ec').value!=='H'&&$('ec').value!=='Q'){$('ec').value='H'}render()};
+r.readAsDataURL(f)};
+$('clear').onclick=function(){logo=null;$('file').value='';$('clear').disabled=true;render()};
+
+document.querySelectorAll('.dl .btn').forEach(function(b){b.onclick=function(){
+qr.download({name:'ma-qr-'+cur,extension:b.dataset.ext})}});
+
+buildTabsSafe();buildFields();apply();
+})();
+</script>
+</body>
+</html>
